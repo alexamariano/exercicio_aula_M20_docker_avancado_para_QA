@@ -1,0 +1,29 @@
+services:
+  app:
+    build: ./hub-de-leitura-integrado
+    container_name: hub-app
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - HOST=0.0.0.0
+    networks:
+      - hub-network
+
+  cypress:
+    build: ./hub-de-leitura-teste-ui
+    container_name: hub-cypress
+    depends_on:
+      - app
+    networks:
+      - hub-network
+    volumes:
+      - ./cypress-videos:/app/cypress/videos
+      - ./cypress-screenshots:/app/cypress/screenshots
+    environment:
+      # O Cypress vai buscar a aplicação direto pelo nome do serviço no Docker
+      - CYPRESS_BASE_URL=http://app:3000 
+
+networks:
+  hub-network:
+    driver: bridge
